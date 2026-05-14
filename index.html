@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f4f4f4;
+  text-align: center;
+  padding: 50px;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  max-width: 400px;
+  margin: auto;
+  border-radius: 10px;
+}
+
+input {
+  padding: 10px;
+  width: 70%;
+}
+
+button {
+  padding: 10px;
+  cursor: pointer;
+}
+
+#loading {
+  color: blue;
+}
+
+#error {
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Weather Search</h2>
+
+  <input type="text" id="city" placeholder="Enter city">
+  <button onclick="getWeather()">Search</button>
+
+  <p id="loading"></p>
+  <p id="error"></p>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const apiKey = "f66ba8a5c26daf49be3a9e07a829fbf0";
+
+function getWeather() {
+  let city = document.getElementById("city").value;
+
+  document.getElementById("loading").innerText = "Loading...";
+  document.getElementById("error").innerText = "";
+  document.getElementById("result").innerHTML = "";
+
+  fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+    .then(res => {
+      if (!res.ok) throw new Error("City not found");
+      return res.json();
+    })
+    .then(data => {
+      document.getElementById("loading").innerText = "";
+
+      document.getElementById("result").innerHTML = `
+        <h3>${data.name}</h3>
+        <p>Temperature: ${data.main.temp} °C</p>
+        <p>Weather: ${data.weather[0].main}</p>
+      `;
+    })
+    .catch(err => {
+      document.getElementById("loading").innerText = "";
+      document.getElementById("error").innerText = err.message;
+    });
+}
+</script>
+
+</body>
+</html>
